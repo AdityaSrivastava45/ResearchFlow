@@ -43,14 +43,14 @@ Passed locally: clean `npm ci`, `npm run verify`, `/health` 200, `/ready` correc
 **Not executable in this environment (blocked by missing tooling, not by code):**
 
 - `docker compose up -d`: Docker is not installed on this Windows host (`docker` not found; `C:\Program Files\Docker\Docker\Docker Desktop.exe` absent). Compose file is pinned and YAML-validated, but services were not started.
-- GitHub Actions CI: `gh auth status` reports not logged in and no Git remote is configured, so the workflow has not run on GitHub.
+- GitHub Actions CI: workflow is configured and runs on `https://github.com/AdityaSrivastava45/ResearchFlow` after publication; see the CI run history for actual status.
 - Live `/ready` HTTP 200 against PostgreSQL 17 and Playwright E2E (`npm run test:e2e`): require the Compose database and Playwright browser binaries (none installed). Supertest covers the 200 path with a DB stub.
 
-Owner action required to complete G1: install Docker Desktop (or run on a Docker-enabled host), run `docker compose up -d`, and connect/push the repository to GitHub so CI can execute.
+Owner action required to complete G1: install Docker Desktop (or run on a Docker-enabled host), run `docker compose up -d` and `npm run test:e2e`, and verify the GitHub Actions run is green.
 
 ## Open decisions
 
-U-01 through U-05 remain open with the defaults listed in `docs/decisions.md`; D-01..D-08 record decisions taken during Sprint 1.
+U-01 through U-05 remain open with the defaults listed in `docs/decisions.md`; D-01..D-09 record decisions taken during Sprint 1 and CI hardening.
 
 ## Demo steps (on a Docker-enabled machine)
 

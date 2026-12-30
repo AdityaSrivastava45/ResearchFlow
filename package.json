@@ -15,9 +15,11 @@
   ],
   "scripts": {
     "dev": "concurrently -n api,web -c cyan,green \"npm run dev --workspace=@researchflow/api\" \"npm run dev --workspace=@researchflow/web\"",
+    "prelint": "npm run build --workspace=@researchflow/shared",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "pretypecheck": "npm run build --workspace=@researchflow/shared",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
