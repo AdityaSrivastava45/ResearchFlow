@@ -1,0 +1,63 @@
+{
+  "name": "researchflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ResearchFlow — Research & Experiment Management Platform",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,green \"npm run dev --workspace=@researchflow/api\" \"npm run dev --workspace=@researchflow/web\"",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --config=e2e/playwright.config.ts",
+    "build": "npm run build --workspace=@researchflow/shared && npm run build --workspace=@researchflow/api && npm run build --workspace=@researchflow/web",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "db:migrate": "npm run db:migrate --workspace=@researchflow/api",
+    "db:seed": "npm run db:seed --workspace=@researchflow/api",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "start": "npm run start --workspace=@researchflow/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "argon2@0.45.3": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0",
+    "@researchflow/api": {
+      "prisma": {
+        "effect": "3.22.6",
+        "mysql2": "3.27.0"
+      }
+    }
+  }
+}

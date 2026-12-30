@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (lint, typecheck, test, build)
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      PORT: '3000'
+      APP_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgresql://researchflow:researchflow_local@127.0.0.1:5432/researchflow
+      DIRECT_URL: postgresql://researchflow:researchflow_local@127.0.0.1:5432/researchflow
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_REGION: auto
+      S3_BUCKET: researchflow
+      S3_ACCESS_KEY_ID: localdevaccess
+      S3_SECRET_ACCESS_KEY: localdevsecret
+      LOG_LEVEL: warn
+      COMMIT_SHA: ${{ github.sha }}
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_USER: researchflow
+          POSTGRES_PASSWORD: researchflow_local
+          POSTGRES_DB: researchflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U researchflow -d researchflow"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+      storage:
+        image: rustfs/rustfs:1.0.7
+        env:
+          RUSTFS_VOLUMES: /data
+          RUSTFS_ADDRESS: 0.0.0.0:9000
+          RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+          RUSTFS_ACCESS_KEY: localdevaccess
+          RUSTFS_SECRET_KEY: localdevsecret
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -fsS http://127.0.0.1:9000/minio/health/live"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Create private S3 test bucket
+        run: |
+          docker run --rm --network host \
+            -e AWS_ACCESS_KEY_ID=localdevaccess \
+            -e AWS_SECRET_ACCESS_KEY=localdevsecret \
+            -e AWS_DEFAULT_REGION=auto \
+            amazon/aws-cli:2.44.10 \
+            aws --endpoint-url http://127.0.0.1:9000 s3api create-bucket --bucket researchflow
+
+      - name: Audit production dependencies
+        run: npm run audit:prod
+
+      - name: Apply migrations
+        run: npm run db:migrate
+
+      - name: Verify (lint, typecheck, unit/integration tests, build)
+        run: npm run verify
+
+      - name: Smoke test /health and /ready
+        run: |
+          node apps/api/dist/server.js &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/health; then break; fi
+            sleep 1
+          done
+          echo
+          curl -fsS http://127.0.0.1:3000/ready
+          echo

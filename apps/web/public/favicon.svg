@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="ResearchFlow">
+  <rect width="48" height="48" rx="12" fill="#16232e"/>
+  <path d="M12 14h12a5 5 0 0 1 5 5v16a4 4 0 0 0-4-4H12V14Z" fill="#f7f6f2"/>
+  <path d="M36 14H24a5 5 0 0 0-5 5v16a4 4 0 0 1 4-4h13V14Z" fill="#0f6b60"/>
+  <circle cx="24" cy="20" r="2.5" fill="#e2a44c"/>
+</svg>

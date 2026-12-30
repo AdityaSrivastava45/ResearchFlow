@@ -1,0 +1,79 @@
+name: researchflow
+
+services:
+  postgres:
+    image: postgres:17.12
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-researchflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-researchflow_local}
+      POSTGRES_DB: ${POSTGRES_DB:-researchflow}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-dbs.sql:/docker-entrypoint-initdb.d/01-init-dbs.sql:ro
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-researchflow} -d ${POSTGRES_DB:-researchflow}',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  # RustFS replaces minio/minio (unavailable on Docker Hub); see docs/decisions.md D-01.
+  storage:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-localdevaccess}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-localdevsecret}
+      RUSTFS_OBS_LOGGER_LEVEL: info
+    ports:
+      - '127.0.0.1:${S3_PORT:-9000}:9000'
+      - '127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:9000/minio/health/live']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  # One-shot private bucket initialisation (bucket stays private).
+  storage-init:
+    image: amazon/aws-cli:2.44.10
+    restart: 'no'
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-localdevaccess}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-localdevsecret}
+      AWS_DEFAULT_REGION: ${S3_REGION:-auto}
+      S3_BUCKET: ${S3_BUCKET:-researchflow}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        endpoint="http://storage:9000"
+        bucket="$${S3_BUCKET:-researchflow}"
+        if aws --endpoint-url "$$endpoint" s3api head-bucket --bucket "$$bucket" 2>/dev/null; then
+          echo "Bucket $$bucket already exists"
+        else
+          aws --endpoint-url "$$endpoint" s3api create-bucket --bucket "$$bucket"
+          echo "Created private bucket $$bucket"
+        fi
+
+volumes:
+  postgres_data:
+  storage_data:
