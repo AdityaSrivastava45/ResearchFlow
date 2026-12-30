@@ -20,12 +20,18 @@ const client = new S3Client({
 });
 
 try {
-  await client.send(new HeadBucketCommand({ Bucket: bucket }));
-  process.stdout.write(`Bucket ${bucket} already exists\n`);
+  try {
+    await client.send(new HeadBucketCommand({ Bucket: bucket }));
+    process.stdout.write(`Bucket ${bucket} already exists\n`);
+  } catch (error) {
+    process.stdout.write(
+      `HeadBucket failed (${error instanceof Error ? error.message : String(error)}); creating bucket\n`,
+    );
+    await client.send(new CreateBucketCommand({ Bucket: bucket }));
+    process.stdout.write(`Created private bucket ${bucket}\n`);
+  }
 } catch (error) {
-  process.stdout.write(
-    `HeadBucket failed (${error instanceof Error ? error.message : String(error)}); creating bucket\n`,
-  );
-  await client.send(new CreateBucketCommand({ Bucket: bucket }));
-  process.stdout.write(`Created private bucket ${bucket}\n`);
+  const message = error instanceof Error ? error.message : String(error);
+  process.stdout.write(`::error::S3 bucket init failed: ${message}\n`);
+  throw error;
 }
