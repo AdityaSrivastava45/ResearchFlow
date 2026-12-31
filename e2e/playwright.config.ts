@@ -7,7 +7,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
-  reporter: [['list']],
+  reporter: [['list'], ['github']],
   use: {
     baseURL: 'http://127.0.0.1:3000',
     trace: 'retain-on-failure',
