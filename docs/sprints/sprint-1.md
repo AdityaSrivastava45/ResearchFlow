@@ -35,18 +35,18 @@ All business modules M1–M8 and their screens, migrations, tests and E2E journe
 | Frontend ↔ backend       | Vite dev server on `:5173` proxying to `:3000`    | `/health` → 200 with `X-Request-Id`; `/ready` → 503 `NOT_READY` envelope; `/` → 200 React app                                                                                           |
 | Compose / CI YAML        | Python PyYAML parse                               | Both files syntactically valid; images pinned                                                                                                                                           |
 | Prisma version           | `npm ls prisma @prisma/client @prisma/adapter-pg` | 7.10.1 / 7.10.1 / 7.10.1                                                                                                                                                                |
+| GitHub Actions CI        | `.github/workflows/ci.yml` on `5a1c40a`           | **Passed** (`52759329799`): Postgres 17.12 + RustFS 1.0.7 containers, bucket init, audit, migrations, `npm run verify`, `/health` 200 and `/ready` 200 smoke                           |
 
-## Gate G1 status — PARTIAL (environment-blocked items)
+## Gate G1 status — PASS in CI; local Compose command unverified on this host
 
-Passed locally: clean `npm ci`, `npm run verify`, `/health` 200, `/ready` correctly returns 503 when the database is unreachable and 200 in Supertest when `SELECT 1` succeeds, frontend ↔ backend communication, design coverage of all eight modules, no committed secrets or generated environments.
+Passed: clean `npm ci`, `npm run verify` from a clean `dist`-less checkout, GitHub Actions CI green (`52759329799`, all steps including `/health` 200 and `/ready` 200), `/health` 200 locally, `/ready` correctly returns 503 when the database is unreachable locally and 200 with PostgreSQL 17.12 in CI, frontend ↔ backend communication via Vite proxy, design coverage of all eight modules, no committed secrets or generated environments.
 
-**Not executable in this environment (blocked by missing tooling, not by code):**
+**Not executable on this Windows host (blocked by missing tooling, not by code):**
 
-- `docker compose up -d`: Docker is not installed on this Windows host (`docker` not found; `C:\Program Files\Docker\Docker\Docker Desktop.exe` absent). Compose file is pinned and YAML-validated, but services were not started.
-- GitHub Actions CI: workflow is configured and runs on `https://github.com/AdityaSrivastava45/ResearchFlow` after publication; see the CI run history for actual status.
-- Live `/ready` HTTP 200 against PostgreSQL 17 and Playwright E2E (`npm run test:e2e`): require the Compose database and Playwright browser binaries (none installed). Supertest covers the 200 path with a DB stub.
+- `docker compose up -d`: Docker is not installed (`docker` not found; `C:\Program Files\Docker\Docker\Docker Desktop.exe` absent). The Compose file is pinned and YAML-validated, and CI runs the same pinned PostgreSQL 17.12 and RustFS 1.0.7 images, but the Compose command itself was not executed here.
+- `npm run test:e2e`: Playwright browser binaries are not installed; E2E journeys begin in Sprint 2.
 
-Owner action required to complete G1: install Docker Desktop (or run on a Docker-enabled host), run `docker compose up -d` and `npm run test:e2e`, and verify the GitHub Actions run is green.
+To finish local verification, install Docker Desktop, run `docker compose up -d` and `npm run test:e2e` (after `npx playwright install chromium`).
 
 ## Open decisions
 
