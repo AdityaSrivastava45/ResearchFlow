@@ -1,7 +1,12 @@
+/** Only relative in-app paths are accepted as post-login return targets (FR-004). */
+export function safeNextPath(value: string | null): string {
+  return value && value.startsWith('/') && !value.startsWith('//') ? value : '/';
+}
+
 export interface NavItem {
   label: string;
   path: string;
-  /** Sprint 1 exposes the planned module navigation; routes become active with their sprint. */
+  /** ProjectLayout activates Overview and Settings in Sprint 2; other modules unlock in Sprints 3–5. */
   available: boolean;
 }
 

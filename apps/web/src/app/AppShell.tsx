@@ -20,6 +20,11 @@ export interface AppShellProps {
   projectId?: string | undefined;
   projectTitle?: string | undefined;
   navItems?: readonly NavItem[] | undefined;
+  userName?: string | undefined;
+  userEmail?: string | undefined;
+  projects?: readonly { id: string; title: string }[] | undefined;
+  onLogout?: (() => void) | undefined;
+  onProjectChange?: ((projectId: string) => void) | undefined;
 }
 
 /** PRD §7.1: top bar + responsive project sidebar (drawer below 768 px). */
@@ -28,6 +33,11 @@ export function AppShell({
   projectId,
   projectTitle,
   navItems = MODULE_NAV_ITEMS,
+  userName,
+  userEmail,
+  projects,
+  onLogout,
+  onProjectChange,
 }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { waking } = useServerStatus();
@@ -128,10 +138,29 @@ export function AppShell({
 
           <div className="mx-2 hidden h-6 w-px bg-paper-200 sm:block" />
 
-          <div className="hidden min-w-0 flex-1 items-center sm:flex" aria-label="Project switcher">
-            <span className="truncate rounded-lg border border-dashed border-paper-200 bg-paper-50 px-3 py-1.5 text-xs text-ink-500">
-              {projectTitle ?? 'Project switcher — active with Sprint 2'}
-            </span>
+          <div className="hidden min-w-0 flex-1 items-center sm:flex">
+            {projects && projects.length > 0 && onProjectChange ? (
+              <label className="flex min-w-0 items-center gap-2 text-xs text-ink-500">
+                <span className="sr-only">Switch project</span>
+                <select
+                  aria-label="Switch project"
+                  value={projectId ?? ''}
+                  onChange={(event) => onProjectChange(event.target.value)}
+                  className="max-w-xs truncate rounded-lg border border-paper-200 bg-paper-50 px-3 py-1.5 text-xs font-medium text-ink-900"
+                >
+                  <option value="">Select a project…</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <span className="truncate rounded-lg border border-dashed border-paper-200 bg-paper-50 px-3 py-1.5 text-xs text-ink-500">
+                {projectTitle ?? 'No projects yet'}
+              </span>
+            )}
           </div>
 
           <div className="ml-auto flex items-center gap-2">
@@ -143,9 +172,30 @@ export function AppShell({
                 Waking server…
               </span>
             )}
-            <span className="hidden rounded-full border border-paper-200 bg-paper-50 px-3 py-1 font-mono text-[11px] text-ink-500 sm:inline">
-              Sprint 1 · Foundation
-            </span>
+            {userName && (
+              <div className="flex items-center gap-2">
+                <div className="hidden text-right sm:block">
+                  <p className="text-xs font-semibold text-ink-900">{userName}</p>
+                  {userEmail && <p className="text-[11px] text-ink-500">{userEmail}</p>}
+                </div>
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="rounded-lg border border-paper-200 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-paper-100"
+                  >
+                    Log out
+                  </button>
+                )}
+              </div>
+            )}
+            <Link
+              to="/account"
+              aria-label="Account settings"
+              className="rounded-lg border border-paper-200 px-2.5 py-1.5 text-xs font-medium text-ink-700 hover:bg-paper-100"
+            >
+              Account
+            </Link>
           </div>
         </div>
       </header>
