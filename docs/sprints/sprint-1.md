@@ -35,7 +35,7 @@ All business modules M1–M8 and their screens, migrations, tests and E2E journe
 | Frontend ↔ backend       | Vite dev server on `:5173` proxying to `:3000`    | `/health` → 200 with `X-Request-Id`; `/ready` → 503 `NOT_READY` envelope; `/` → 200 React app                                                                                           |
 | Compose / CI YAML        | Python PyYAML parse                               | Both files syntactically valid; images pinned                                                                                                                                           |
 | Prisma version           | `npm ls prisma @prisma/client @prisma/adapter-pg` | 7.10.1 / 7.10.1 / 7.10.1                                                                                                                                                                |
-| GitHub Actions CI        | `.github/workflows/ci.yml` on `5a1c40a`           | **Passed** (`52759329799`): Postgres 17.12 + RustFS 1.0.7 containers, bucket init, audit, migrations, `npm run verify`, `/health` 200 and `/ready` 200 smoke                           |
+| GitHub Actions CI        | `.github/workflows/ci.yml` on `5a1c40a`           | **Passed** (`52759329799`): Postgres 17.12 + RustFS 1.0.7 containers, bucket init, audit, migrations, `npm run verify`, `/health` 200 and `/ready` 200 smoke                            |
 
 ## Gate G1 status — PASS in CI; local Compose command unverified on this host
 
