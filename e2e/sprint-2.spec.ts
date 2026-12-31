@@ -90,10 +90,17 @@ test('NFR-006 and NFR-007 accessibility and 360px layout', async ({ page }) => {
 
   await register(page, 'Responsive Researcher');
   await page.setViewportSize({ width: 360, height: 800 });
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > window.innerWidth,
-  );
-  expect(overflow).toBe(false);
+  const overflowReport = await page.evaluate(() => {
+    const offenders = [...document.querySelectorAll('*')]
+      .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
+      .slice(0, 6)
+      .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+    return { overflow: document.documentElement.scrollWidth > window.innerWidth, offenders };
+  });
+  expect(
+    overflowReport.overflow,
+    `Overflowing elements: ${overflowReport.offenders.join(' | ')}`,
+  ).toBe(false);
 
   const dashViolations = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(

@@ -99,9 +99,12 @@ export function AppShell({
           })}
         </ul>
       </nav>
-      <p className="border-t border-paper-200 px-4 py-3 text-xs text-ink-500">
-        Module routes activate as their sprint lands.
-      </p>
+      <div className="border-t border-paper-200 px-4 py-3 text-xs text-ink-500">
+        <Link to="/account" className="font-medium text-brand-700 hover:underline">
+          Account settings
+        </Link>
+        <p className="mt-1">Module routes activate as their sprint lands.</p>
+      </div>
     </div>
   );
 
@@ -115,7 +118,7 @@ export function AppShell({
       </a>
 
       <header className="sticky top-0 z-30 border-b border-paper-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <button
             type="button"
             aria-label={drawerOpen ? 'Close navigation' : 'Open navigation'}
@@ -182,7 +185,7 @@ export function AppShell({
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="rounded-lg border border-paper-200 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-paper-100"
+                    className="rounded-lg border border-paper-200 px-2 py-1.5 text-xs font-medium text-ink-700 hover:bg-paper-100 sm:px-3"
                   >
                     Log out
                   </button>
@@ -192,7 +195,7 @@ export function AppShell({
             <Link
               to="/account"
               aria-label="Account settings"
-              className="rounded-lg border border-paper-200 px-2.5 py-1.5 text-xs font-medium text-ink-700 hover:bg-paper-100"
+              className="hidden rounded-lg border border-paper-200 px-2.5 py-1.5 text-xs font-medium text-ink-700 hover:bg-paper-100 sm:inline-flex"
             >
               Account
             </Link>
