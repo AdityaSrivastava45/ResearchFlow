@@ -24,7 +24,7 @@ function main(): void {
     process.exit(1);
   }
 
-  const { app, config, pool, logger } = instance;
+  const { app, config, pool, prisma, logger } = instance;
   const server = app.listen(config.port, () => {
     logger.info({ port: config.port, env: config.nodeEnv }, 'ResearchFlow API listening');
   });
@@ -35,8 +35,8 @@ function main(): void {
     shuttingDown = true;
     logger.info({ signal }, 'Shutting down API');
     server.close((error) => {
-      void pool.end().catch((poolError: unknown) => {
-        logger.error({ err: poolError }, 'Error closing database pool');
+      void Promise.all([prisma.$disconnect(), pool.end()]).catch((dbError: unknown) => {
+        logger.error({ err: dbError }, 'Error closing database connections');
       });
       logger.flush();
       process.exit(error ? 1 : 0);
