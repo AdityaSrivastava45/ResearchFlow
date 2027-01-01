@@ -59,7 +59,7 @@ export function createApp(deps: AppDependencies = {}): ResearchFlowApp {
   // Feature modules M1, M2 and RBAC core (Sprint 2); M3–M8 land in later sprints.
   const authService = createAuthService(prisma);
   const apiRouter = Router();
-  apiRouter.use(attachSession(authService));
+  apiRouter.use(attachSession(authService, config));
   apiRouter.use('/auth', createAuthRouter(authService, config));
   apiRouter.use('/projects', createProjectsRouter(prisma));
   apiRouter.use('/projects/:pid/activity', createActivityRouter(prisma));
