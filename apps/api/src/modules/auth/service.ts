@@ -1,5 +1,4 @@
 import {
-  LIMITS,
   type Me,
   type PasswordIn,
   type ProfileIn,
@@ -9,8 +8,10 @@ import {
 import { AppError } from '../../core/errors.js';
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from '../../core/password.js';
 import {
+  boundedExpiry,
   generateSessionToken,
   hashSessionToken,
+  SESSION_RENEWAL_THROTTLE_MS,
   sessionExpiry,
   totalExpiryLimit,
 } from '../../core/session.js';
@@ -38,11 +39,18 @@ export function toMe(row: UserRow): Me {
   return { ...toUser(row), version: row.version };
 }
 
+export interface ResolvedSession {
+  user: User;
+  sessionId: string;
+  /** Present only when renewal occurred; capped by the session's absolute 30-day deadline. */
+  renewedCookieMaxAgeMs?: number | undefined;
+}
+
 export interface AuthService {
   register(input: RegisterIn): Promise<{ user: User; token: string }>;
   login(email: string, password: string): Promise<{ user: User; token: string }>;
   logout(sessionId: string): Promise<void>;
-  resolveSession(token: string): Promise<{ user: User; sessionId: string } | null>;
+  resolveSession(token: string, now?: Date): Promise<ResolvedSession | null>;
   getMe(userId: string): Promise<Me>;
   updateProfile(userId: string, input: ProfileIn): Promise<Me>;
   changePassword(userId: string, sessionId: string, input: PasswordIn): Promise<void>;
@@ -111,7 +119,7 @@ export function createAuthService(prisma: DbClient): AuthService {
       await prisma.session.delete({ where: { id: sessionId } }).catch(() => undefined);
     },
 
-    async resolveSession(token) {
+    async resolveSession(token, now = new Date()) {
       const tokenHash = hashSessionToken(token);
       const session = await prisma.session.findUnique({
         where: { tokenHash },
@@ -119,27 +127,25 @@ export function createAuthService(prisma: DbClient): AuthService {
       });
       if (!session) return null;
 
-      const now = new Date();
       const totalLimit = totalExpiryLimit(now);
       if (session.expiresAt <= now || session.createdAt <= totalLimit || !session.user.isActive) {
         await prisma.session.delete({ where: { id: session.id } }).catch(() => undefined);
         return null;
       }
 
-      // 60-second throttle avoids an UPDATE on every read while honouring 7-day idle expiry.
-      if (now.getTime() - session.lastSeenAt.getTime() > 60_000) {
-        const idle = sessionExpiry(now);
-        const totalDeadline = new Date(
-          session.createdAt.getTime() + LIMITS.auth.sessionTotalDays * 24 * 60 * 60 * 1000,
-        );
-        const expiresAt = idle.expiresAt < totalDeadline ? idle.expiresAt : totalDeadline;
+      const resolved: ResolvedSession = { user: toUser(session.user), sessionId: session.id };
+
+      // 60-second throttle avoids an UPDATE and Set-Cookie on every read.
+      if (now.getTime() - session.lastSeenAt.getTime() > SESSION_RENEWAL_THROTTLE_MS) {
+        const expiresAt = boundedExpiry(session.createdAt, now);
         await prisma.session.update({
           where: { id: session.id },
-          data: { lastSeenAt: idle.lastSeenAt, expiresAt },
+          data: { lastSeenAt: now, expiresAt },
         });
+        resolved.renewedCookieMaxAgeMs = Math.max(0, expiresAt.getTime() - now.getTime());
       }
 
-      return { user: toUser(session.user), sessionId: session.id };
+      return resolved;
     },
 
     async getMe(userId) {
