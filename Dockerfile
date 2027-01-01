@@ -22,6 +22,11 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/packages/shared/dist ./packages/shared/dist
 COPY --from=build /app/apps/api/dist ./apps/api/dist
 COPY --from=build /app/apps/api/src/generated ./apps/api/src/generated
+COPY --from=build /app/apps/api/prisma.config.ts ./apps/api/prisma.config.ts
+COPY --from=build /app/apps/api/prisma/schema.prisma ./apps/api/prisma/schema.prisma
+COPY --from=build /app/apps/api/prisma/migrations ./apps/api/prisma/migrations
 COPY --from=build /app/apps/web/dist ./apps/web/dist
+COPY --from=build /app/apps/api/docker-entrypoint.sh ./apps/api/docker-entrypoint.sh
+RUN chmod +x ./apps/api/docker-entrypoint.sh
 EXPOSE 3000
-CMD ["node", "apps/api/dist/server.js"]
+CMD ["/bin/sh", "/app/apps/api/docker-entrypoint.sh"]
