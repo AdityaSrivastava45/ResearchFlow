@@ -9,8 +9,8 @@ export function FormField({
   children,
 }: {
   label: string;
-  hint?: string;
-  error?: string;
+  hint?: string | undefined;
+  error?: string | undefined;
   required?: boolean;
   children: (props: {
     id: string;

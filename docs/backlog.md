@@ -8,26 +8,26 @@ SRS pointer (U-03): the authoritative requirements are `docs/PRD.md` (functional
 
 ### M1 — Authentication & User Management
 
-| FR ID  | Requirement summary                                      | API          | Screen  | Plan tasks   | Test suite | Sprint | Status  |
-| ------ | -------------------------------------------------------- | ------------ | ------- | ------------ | ---------- | ------ | ------- |
-| FR-001 | Register with name, email, password                      | API-001      | SCR-001 | T-202, T-203 | TS-01      | S2     | Planned |
-| FR-002 | Log in; identical error for wrong email/password         | API-002      | SCR-002 | T-202, T-203 | TS-01      | S2     | Planned |
-| FR-003 | Log out deletes session                                  | API-003      | SCR-004 | T-202, T-203 | TS-01      | S2     | Planned |
-| FR-004 | 7-day idle / 30-day total session expiry; return-to path | API-002, 004 | SCR-002 | T-202, T-203 | TS-01      | S2     | Planned |
-| FR-005 | View and edit profile; email read-only                   | API-004, 005 | SCR-004 | T-202, T-203 | TS-01      | S2     | Planned |
-| FR-006 | Change password; revoke other sessions                   | API-006      | SCR-004 | T-202, T-203 | TS-01      | S2     | Planned |
-| FR-007 | Operator CLI password reset; no HTTP route               | —            | —       | T-202        | TS-01      | S2     | Planned |
+| FR ID  | Requirement summary                                      | API          | Screen  | Plan tasks   | Test suite | Sprint | Status |
+| ------ | -------------------------------------------------------- | ------------ | ------- | ------------ | ---------- | ------ | ------ |
+| FR-001 | Register with name, email, password                      | API-001      | SCR-001 | T-202, T-203 | TS-01      | S2     | Done   |
+| FR-002 | Log in; identical error for wrong email/password         | API-002      | SCR-002 | T-202, T-203 | TS-01      | S2     | Done   |
+| FR-003 | Log out deletes session                                  | API-003      | SCR-004 | T-202, T-203 | TS-01      | S2     | Done   |
+| FR-004 | 7-day idle / 30-day total session expiry; return-to path | API-002, 004 | SCR-002 | T-202, T-203 | TS-01      | S2     | Done   |
+| FR-005 | View and edit profile; email read-only                   | API-004, 005 | SCR-004 | T-202, T-203 | TS-01      | S2     | Done   |
+| FR-006 | Change password; revoke other sessions                   | API-006      | SCR-004 | T-202, T-203 | TS-01      | S2     | Done   |
+| FR-007 | Operator CLI password reset; no HTTP route               | —            | —       | T-202        | TS-01      | S2     | Done   |
 
 ### M2 — Research Project Management
 
-| FR ID  | Requirement summary                                      | API     | Screen  | Plan tasks          | Test suite | Sprint | Status  |
-| ------ | -------------------------------------------------------- | ------- | ------- | ------------------- | ---------- | ------ | ------- |
-| FR-010 | Create project; creator becomes Owner transactionally    | API-011 | SCR-003 | T-205, T-206        | TS-02      | S2     | Planned |
-| FR-011 | List own projects with role badge, search, status filter | API-010 | SCR-003 | T-205, T-206        | TS-02      | S2     | Planned |
-| FR-012 | Project overview with counts and 10 latest activities    | API-012 | SCR-005 | T-205, T-206        | TS-02      | S2     | Planned |
-| FR-013 | Edit project (Owner, version conflict)                   | API-013 | SCR-006 | T-205, T-206        | TS-02      | S2     | Planned |
-| FR-014 | Archive / unarchive; archived projects read-only         | API-013 | SCR-006 | T-204, T-205, T-206 | TS-02      | S2     | Planned |
-| FR-015 | Delete project with exact title confirmation             | API-014 | SCR-006 | T-205, T-206        | TS-02      | S2     | Planned |
+| FR ID  | Requirement summary                                      | API     | Screen  | Plan tasks          | Test suite | Sprint | Status |
+| ------ | -------------------------------------------------------- | ------- | ------- | ------------------- | ---------- | ------ | ------ |
+| FR-010 | Create project; creator becomes Owner transactionally    | API-011 | SCR-003 | T-205, T-206        | TS-02      | S2     | Done   |
+| FR-011 | List own projects with role badge, search, status filter | API-010 | SCR-003 | T-205, T-206        | TS-02      | S2     | Done   |
+| FR-012 | Project overview with counts and 10 latest activities    | API-012 | SCR-005 | T-205, T-206        | TS-02      | S2     | Done   |
+| FR-013 | Edit project (Owner, version conflict)                   | API-013 | SCR-006 | T-205, T-206        | TS-02      | S2     | Done   |
+| FR-014 | Archive / unarchive; archived projects read-only         | API-013 | SCR-006 | T-204, T-205, T-206 | TS-02      | S2     | Done   |
+| FR-015 | Delete project with exact title confirmation             | API-014 | SCR-006 | T-205, T-206        | TS-02      | S2     | Done   |
 
 ### M3 — Literature Management
 
@@ -94,15 +94,15 @@ SRS pointer (U-03): the authoritative requirements are `docs/PRD.md` (functional
 
 ### M8 — Collaboration & Access Control
 
-| FR ID  | Requirement summary                                          | API       | Screen           | Plan tasks          | Test suite | Sprint | Status  |
-| ------ | ------------------------------------------------------------ | --------- | ---------------- | ------------------- | ---------- | ------ | ------- |
-| FR-070 | Add registered user by email as Collaborator/Viewer          | API-071   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned |
-| FR-071 | Change member role (Owner only, immediate)                   | API-072   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned |
-| FR-072 | Remove member or leave project; content remains              | API-073   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned |
-| FR-073 | Atomic ownership transfer; exactly one Owner                 | API-074   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned |
-| FR-074 | Enforce §3 role matrix on every operation                    | All       | SCR-020          | T-204, T-505, T-506 | TS-08      | S2/S5  | Planned |
-| FR-075 | Transactional activity log; no edit/delete API               | API-075   | SCR-019          | T-204, T-506, T-505 | TS-08      | S2/S5  | Planned |
-| FR-076 | Optimistic concurrency via `version`; preserve unsaved input | All PATCH | All edit screens | T-303, T-506, T-507 | TS-08      | S3/S5  | Planned |
+| FR ID  | Requirement summary                                          | API       | Screen           | Plan tasks          | Test suite | Sprint | Status                                |
+| ------ | ------------------------------------------------------------ | --------- | ---------------- | ------------------- | ---------- | ------ | ------------------------------------- |
+| FR-070 | Add registered user by email as Collaborator/Viewer          | API-071   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned                               |
+| FR-071 | Change member role (Owner only, immediate)                   | API-072   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned                               |
+| FR-072 | Remove member or leave project; content remains              | API-073   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned                               |
+| FR-073 | Atomic ownership transfer; exactly one Owner                 | API-074   | SCR-018          | T-504, T-505        | TS-08      | S5     | Planned                               |
+| FR-074 | Enforce §3 role matrix on every operation                    | All       | SCR-020          | T-204, T-505, T-506 | TS-08      | S2/S5  | In progress (S2 routes + matrix done) |
+| FR-075 | Transactional activity log; no edit/delete API               | API-075   | SCR-019          | T-204, T-506, T-505 | TS-08      | S2/S5  | In progress (writer + API-075 done)   |
+| FR-076 | Optimistic concurrency via `version`; preserve unsaved input | All PATCH | All edit screens | T-303, T-506, T-507 | TS-08      | S3/S5  | Planned                               |
 
 ## 2. Non-functional requirements (PRD §5)
 
@@ -123,21 +123,21 @@ SRS pointer (U-03): the authoritative requirements are `docs/PRD.md` (functional
 
 ## 3. Security rules (PRD §11)
 
-| SEC ID  | Requirement                                                               | Owner tasks         | Verification            | Sprint | Status                   |
-| ------- | ------------------------------------------------------------------------- | ------------------- | ----------------------- | ------ | ------------------------ |
-| SEC-001 | Argon2id ≥19 MiB, 2 iterations, parallelism 1; never log hashes           | T-202, T-601        | TS-01                   | S2     | Planned                  |
-| SEC-002 | 32-byte session token; SHA-256 stored; `rf_session` cookie flags          | T-202, T-601        | TS-01                   | S2     | Planned                  |
-| SEC-003 | `X-RF-Client: web` + allowed `Origin` on state-changing requests          | T-105, T-202, T-601 | Unit/integration        | S1/S2  | In progress (middleware) |
-| SEC-004 | Rate limits (auth 10/15min, uploads 20/h, general 300/15min); trust proxy | T-105, T-202, T-301 | TS-01, TS-04            | S1/S3  | In progress (general)    |
-| SEC-005 | Zod validation of params/query/body; 1 MB JSON limit                      | T-105, T-107        | Unit/integration        | S1     | In progress              |
-| SEC-006 | Helmet + self-only CSP; HTTPS only                                        | T-105, T-208, T-601 | Header tests            | S1/S2  | In progress              |
-| SEC-007 | Prisma parameterised queries; no string-built SQL                         | T-201+, T-601       | Code review, IDOR tests | S2     | Planned                  |
-| SEC-008 | Environment secrets only; `.env` ignored; fail startup on missing config  | T-103, T-105, T-208 | Config tests            | S1     | In progress              |
-| SEC-009 | Private bucket; keys `projects/{pid}/{uuid}`                              | T-301, T-601        | TS-04                   | S3     | Planned                  |
-| SEC-010 | Streamed uploads, hard limits, extension and signature checks             | T-301, T-601        | TS-03, TS-04            | S3     | Planned                  |
-| SEC-011 | 60 s signed URLs, attachment disposition, sanitised name                  | T-301, T-601        | TS-04                   | S3     | Planned                  |
-| SEC-012 | CSV formula injection neutralisation                                      | T-502, T-403        | TS-07, TS-05            | S4/S5  | Planned                  |
-| SEC-013 | Minimal PII, upload warning, no malware scanning stated                   | T-606, T-106        | User guide              | S6     | Planned                  |
+| SEC ID  | Requirement                                                               | Owner tasks         | Verification            | Sprint | Status                                   |
+| ------- | ------------------------------------------------------------------------- | ------------------- | ----------------------- | ------ | ---------------------------------------- |
+| SEC-001 | Argon2id ≥19 MiB, 2 iterations, parallelism 1; never log hashes           | T-202, T-601        | TS-01                   | S2     | Done                                     |
+| SEC-002 | 32-byte session token; SHA-256 stored; `rf_session` cookie flags          | T-202, T-601        | TS-01                   | S2     | Done                                     |
+| SEC-003 | `X-RF-Client: web` + allowed `Origin` on state-changing requests          | T-105, T-202, T-601 | Unit/integration        | S1/S2  | Done                                     |
+| SEC-004 | Rate limits (auth 10/15min, uploads 20/h, general 300/15min); trust proxy | T-105, T-202, T-301 | TS-01, TS-04            | S1/S3  | In progress (auth + general; uploads S3) |
+| SEC-005 | Zod validation of params/query/body; 1 MB JSON limit                      | T-105, T-107        | Unit/integration        | S1     | Done                                     |
+| SEC-006 | Helmet + self-only CSP; HTTPS only                                        | T-105, T-208, T-601 | Header tests            | S1/S2  | In progress (HTTPS in T-208)             |
+| SEC-007 | Prisma parameterised queries; no string-built SQL                         | T-201+, T-601       | Code review, IDOR tests | S2     | Done (S2 routes)                         |
+| SEC-008 | Environment secrets only; `.env` ignored; fail startup on missing config  | T-103, T-105, T-208 | Config tests            | S1     | In progress                              |
+| SEC-009 | Private bucket; keys `projects/{pid}/{uuid}`                              | T-301, T-601        | TS-04                   | S3     | Planned                                  |
+| SEC-010 | Streamed uploads, hard limits, extension and signature checks             | T-301, T-601        | TS-03, TS-04            | S3     | Planned                                  |
+| SEC-011 | 60 s signed URLs, attachment disposition, sanitised name                  | T-301, T-601        | TS-04                   | S3     | Planned                                  |
+| SEC-012 | CSV formula injection neutralisation                                      | T-502, T-403        | TS-07, TS-05            | S4/S5  | Planned                                  |
+| SEC-013 | Minimal PII, upload warning, no malware scanning stated                   | T-606, T-106        | User guide              | S6     | Planned                                  |
 
 ## 4. Endpoints and screens
 
@@ -147,8 +147,8 @@ All endpoints `API-001`–`API-081` are specified in `docs/PRD.md` §9.3; all sc
 
 | ID        | Scope                        | Implemented in       | Status                                      |
 | --------- | ---------------------------- | -------------------- | ------------------------------------------- |
-| TS-01     | Auth                         | T-202                | Planned                                     |
-| TS-02     | Projects                     | T-205                | Planned                                     |
+| TS-01     | Auth                         | T-202                | Done (10 API tests)                         |
+| TS-02     | Projects                     | T-205                | Done (7 API tests)                          |
 | TS-03     | Literature                   | T-302, T-304         | Planned                                     |
 | TS-04     | Datasets                     | T-305, T-307         | Planned                                     |
 | TS-05     | Experiments                  | T-401, T-403         | Planned                                     |
@@ -168,3 +168,16 @@ All endpoints `API-001`–`API-081` are specified in `docs/PRD.md` §9.3; all sc
 | T-105 | Express 5 API skeleton, config, logger, errors, security, `/health`, `/ready`        | Done   | Supertest suites                           |
 | T-106 | React 19 + Vite shell, router, query client, Tailwind, API client, UI states         | Done   | Testing Library + build                    |
 | T-107 | `packages/shared` Zod schemas, enums, limits                                         | Done   | Shared unit tests; consumed by API and web |
+
+## 7. Sprint 2 task tracking (T-201..T-208)
+
+| Task  | Deliverable                                                                        | Status                  | Evidence                                         |
+| ----- | ---------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------ |
+| T-201 | Prisma 7 core schema + `001_core` migration + owner index + date check + factories | Done                    | `migration.test.ts`, `prisma migrate deploy`     |
+| T-202 | Auth API, Argon2id, sessions, CSRF, rate limits, operator CLI reset                | Done                    | `auth.test.ts` (10), `reset-password.ts`         |
+| T-203 | Auth UI (SCR-001, 002, 004), route guard, return-to path                           | Done                    | `LoginPage.test.tsx`, E2E FR-004                 |
+| T-204 | RBAC core, archive guard, activity writer + API-075, permission matrix             | Done (S2 routes)        | `permission-matrix.test.ts` (43)                 |
+| T-205 | Projects API (API-010..014)                                                        | Done                    | `projects.test.ts` (7), matrix tests             |
+| T-206 | Projects UI (SCR-003, 005, 006)                                                    | Done                    | `ProjectsPage.test.tsx`, E2E WF-01               |
+| T-207 | Repeatable development seed                                                        | Done                    | `prisma/seed.ts`, `npm run db:seed`              |
+| T-208 | Deployment configuration and documentation                                         | Blocked (authorization) | `docs/deployment.md`; no cloud resources created |

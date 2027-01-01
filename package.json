@@ -14,12 +14,13 @@
     "e2e"
   ],
   "scripts": {
+    "predev": "npm run build --workspace=@researchflow/shared && npm run prisma:generate --workspace=@researchflow/api",
     "dev": "concurrently -n api,web -c cyan,green \"npm run dev --workspace=@researchflow/api\" \"npm run dev --workspace=@researchflow/web\"",
-    "prelint": "npm run build --workspace=@researchflow/shared",
+    "prelint": "npm run build --workspace=@researchflow/shared && npm run prisma:generate --workspace=@researchflow/api",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "pretypecheck": "npm run build --workspace=@researchflow/shared",
+    "pretypecheck": "npm run build --workspace=@researchflow/shared && npm run prisma:generate --workspace=@researchflow/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",

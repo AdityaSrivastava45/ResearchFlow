@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'sprint-*/**']
   pull_request:
 
 permissions:
@@ -15,7 +15,8 @@ jobs:
     env:
       NODE_ENV: test
       PORT: '3000'
-      APP_ORIGIN: http://localhost:3000
+      APP_ORIGIN: http://127.0.0.1:3000
+      TRUST_PROXY: '1'
       DATABASE_URL: postgresql://researchflow:researchflow_local@127.0.0.1:5432/researchflow
       DIRECT_URL: postgresql://researchflow:researchflow_local@127.0.0.1:5432/researchflow
       S3_ENDPOINT: http://127.0.0.1:9000
@@ -94,3 +95,9 @@ jobs:
           echo
           curl -fsS http://127.0.0.1:3000/ready
           echo
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install chromium --with-deps
+
+      - name: End-to-end tests (auth and project journeys)
+        run: npm run test:e2e

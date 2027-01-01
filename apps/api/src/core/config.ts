@@ -13,6 +13,7 @@ export const envSchema = z.object({
   S3_SECRET_ACCESS_KEY: z.string().min(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   TRUST_PROXY: z.string().optional(),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).optional(),
   COMMIT_SHA: z.string().default('unknown'),
 });
 
@@ -29,6 +30,7 @@ export interface AppConfig {
   s3SecretAccessKey: string;
   logLevel: z.infer<typeof envSchema>['LOG_LEVEL'];
   trustProxy?: string | undefined;
+  databasePoolMax?: number | undefined;
   commitSha: string;
 }
 
@@ -63,6 +65,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     s3SecretAccessKey: env.S3_SECRET_ACCESS_KEY,
     logLevel: env.LOG_LEVEL,
     trustProxy: env.TRUST_PROXY,
+    databasePoolMax: env.DATABASE_POOL_MAX,
     commitSha: env.COMMIT_SHA,
   };
 }

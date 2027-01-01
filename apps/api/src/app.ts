@@ -6,18 +6,24 @@ import type { S3Client } from '@aws-sdk/client-s3';
 import type pino from 'pino';
 import type { Pool } from 'pg';
 import { loadConfig, parseTrustProxy, type AppConfig } from './core/config.js';
-import { createPool } from './core/db.js';
+import { createPool, createPrismaClient, type DbClient } from './core/db.js';
 import { errorHandler, notFound } from './core/errors.js';
 import { createLogger } from './core/logger.js';
 import { requestContext } from './core/middleware/request-id.js';
 import { securityMiddleware } from './core/middleware/security.js';
 import { createS3Client } from './core/storage.js';
+import { createActivityRouter } from './modules/activity/routes.js';
+import { attachSession } from './modules/auth/middleware.js';
+import { createAuthRouter } from './modules/auth/routes.js';
+import { createAuthService } from './modules/auth/service.js';
 import { createHealthRouter } from './modules/health/routes.js';
 import { createHealthService } from './modules/health/service.js';
+import { createProjectsRouter } from './modules/projects/routes.js';
 
 export interface AppDependencies {
   config?: AppConfig;
   pool?: Pool;
+  prisma?: DbClient;
   s3?: S3Client;
   logger?: pino.Logger;
 }
@@ -26,6 +32,7 @@ export interface ResearchFlowApp {
   app: Express;
   config: AppConfig;
   pool: Pool;
+  prisma: DbClient;
   s3: S3Client;
   logger: pino.Logger;
 }
@@ -34,6 +41,7 @@ export function createApp(deps: AppDependencies = {}): ResearchFlowApp {
   const config = deps.config ?? loadConfig();
   const logger = deps.logger ?? createLogger(config.logLevel);
   const pool = deps.pool ?? createPool(config);
+  const prisma = deps.prisma ?? createPrismaClient(pool);
   const s3 = deps.s3 ?? createS3Client(config);
 
   const app = express();
@@ -48,8 +56,13 @@ export function createApp(deps: AppDependencies = {}): ResearchFlowApp {
   app.use(securityMiddleware(config));
   app.use(createHealthRouter(createHealthService(pool, config.commitSha)));
 
-  // Module routes (M1–M8) are mounted under /api/v1 by Sprints 2–5.
+  // Feature modules M1, M2 and RBAC core (Sprint 2); M3–M8 land in later sprints.
+  const authService = createAuthService(prisma);
   const apiRouter = Router();
+  apiRouter.use(attachSession(authService));
+  apiRouter.use('/auth', createAuthRouter(authService, config));
+  apiRouter.use('/projects', createProjectsRouter(prisma));
+  apiRouter.use('/projects/:pid/activity', createActivityRouter(prisma));
   apiRouter.use((_req, _res, next) => next(notFound('Endpoint not found')));
   app.use('/api/v1', apiRouter);
 
@@ -74,5 +87,5 @@ export function createApp(deps: AppDependencies = {}): ResearchFlowApp {
   app.use((_req, _res, next) => next(notFound()));
   app.use(errorHandler);
 
-  return { app, config, pool, s3, logger };
+  return { app, config, pool, prisma, s3, logger };
 }
